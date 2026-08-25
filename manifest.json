@@ -15,10 +15,12 @@
     "allowMultiple": false,
     "defaultSection": "left",
     "defaults": {
-      "shown": 10
+      "shown": 10,
+      "showAppIcons": true
     },
     "schema": [
-      { "key": "shown", "type": "number", "label": "Workspaces shown", "description": "How many fixed workspace slots to render." }
+      { "key": "shown", "type": "number", "label": "Workspaces shown", "description": "How many fixed workspace slots to render." },
+      { "key": "showAppIcons", "type": "boolean", "label": "Show app icons", "description": "Overlay the focused window's app icon on occupied, unfocused workspace slots.", "defaultValue": true }
     ]
   }
 }

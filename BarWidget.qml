@@ -1,21 +1,26 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Widgets
 import Quickshell.Hyprland
 import qs.Commons
 import qs.Ui
 
 // Workspace indicator styled after illogical-impulse's Workspaces.qml: a
 // fixed row of slots, an animated pill sliding under the focused workspace,
-// and occupied workspaces drawn as a translucent capsule that joins with its
-// occupied neighbors instead of showing as separate rounded rectangles.
+// occupied workspaces drawn as a translucent capsule that joins with its
+// occupied neighbors instead of showing as separate rounded rectangles, and
+// (when a workspace is occupied) the focused window's app icon overlaid on
+// its slot -- the same "biggest window's icon" idea ii's Workspaces.qml uses.
 BarWidget {
   id: root
   moduleName: "trevor.ii-workspaces"
 
   readonly property int shown: Math.max(1, Math.round(Number(setting("shown", 10))))
+  readonly property bool showAppIcons: setting("showAppIcons", true) === true
   readonly property real slotSize: root.vertical ? root.barSize : Style.space(20)
-  readonly property real slotGap: 0
   readonly property real pillMargin: 2
+  readonly property real iconSize: root.slotSize * 0.62
 
   function workspaceById(id) {
     var values = Hyprland.workspaces.values
@@ -30,10 +35,44 @@ BarWidget {
     return workspace !== null && workspace.toplevels.values.length > 0
   }
 
+  // The biggest (by screen area) toplevel on a workspace, mirroring ii's
+  // HyprlandData.biggestWindowForWorkspace -- the icon shown for a slot with
+  // several windows is the one most likely to be "what you'd recognize".
+  function biggestWindowClass(id) {
+    var workspace = workspaceById(id)
+    if (!workspace) return ""
+    var values = workspace.toplevels.values
+    var bestClass = ""
+    var bestArea = -1
+    for (var i = 0; i < values.length; i++) {
+      var ipc = values[i].lastIpcObject || {}
+      var size = ipc.size || [0, 0]
+      var area = (Number(size[0]) || 0) * (Number(size[1]) || 0)
+      if (area > bestArea) {
+        bestArea = area
+        bestClass = String(ipc.class || "")
+      }
+    }
+    return bestClass
+  }
+
+  // Best-effort desktop-entry / themed-icon lookup for a window class, the
+  // same fallback chain AppLibrary.iconSource follows for the rest of the
+  // bar (desktop entry -> themed icon name -> generic executable icon).
+  function iconSourceForClass(klass) {
+    if (!klass) return ""
+    var entry = DesktopEntries.byId ? DesktopEntries.byId(klass) : null
+    if (entry && entry.icon) return Quickshell.iconPath(entry.icon, true)
+    var themed = Quickshell.iconPath(klass, true)
+    if (themed.length > 0) return themed
+    return Quickshell.iconPath("application-x-executable", true)
+  }
+
   readonly property int focusedId: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1
   // Recomputed whenever workspace membership or focus changes so the
-  // occupied capsule and active pill both stay in sync with Hyprland.
+  // occupied capsule, active pill, and icons all stay in sync with Hyprland.
   property var occupiedStates: computeOccupiedStates()
+  property var iconSources: computeIconSources()
 
   function computeOccupiedStates() {
     var states = []
@@ -41,7 +80,16 @@ BarWidget {
     return states
   }
 
-  function refreshStates() { occupiedStates = computeOccupiedStates() }
+  function computeIconSources() {
+    var sources = []
+    for (var i = 0; i < root.shown; i++) sources.push(iconSourceForClass(biggestWindowClass(i + 1)))
+    return sources
+  }
+
+  function refreshStates() {
+    occupiedStates = computeOccupiedStates()
+    iconSources = computeIconSources()
+  }
 
   Connections {
     target: Hyprland.workspaces
@@ -50,6 +98,7 @@ BarWidget {
   Connections {
     target: Hyprland
     function onFocusedWorkspaceChanged() { root.refreshStates() }
+    function onRawEvent(event) { root.refreshStates() }
   }
 
   function focusWorkspace(id) {
@@ -79,13 +128,13 @@ BarWidget {
 
         x: root.vertical ? 0 : index * root.slotSize
         y: root.vertical ? index * root.slotSize : 0
-        width: root.vertical ? root.slotSize : root.slotSize
-        height: root.vertical ? root.slotSize : root.slotSize
+        width: root.slotSize
+        height: root.slotSize
         radius: root.slotSize / 2
-        topLeftRadius: (root.vertical ? leftJoined : leftJoined) ? 0 : radius
-        bottomLeftRadius: (root.vertical ? rightJoined : leftJoined) ? 0 : radius
-        topRightRadius: (root.vertical ? leftJoined : rightJoined) ? 0 : radius
-        bottomRightRadius: (root.vertical ? rightJoined : rightJoined) ? 0 : radius
+        topLeftRadius: leftJoined ? 0 : radius
+        bottomLeftRadius: leftJoined ? 0 : radius
+        topRightRadius: rightJoined ? 0 : radius
+        bottomRightRadius: rightJoined ? 0 : radius
         color: Color.foreground
         opacity: isOccupied ? 0.12 : 0
 
@@ -108,14 +157,38 @@ BarWidget {
 
     x: root.vertical ? root.pillMargin : activeIndex * root.slotSize + root.pillMargin
     y: root.vertical ? activeIndex * root.slotSize + root.pillMargin : root.pillMargin
-    width: root.vertical ? root.slotSize - root.pillMargin * 2 : root.slotSize - root.pillMargin * 2
-    height: root.vertical ? root.slotSize - root.pillMargin * 2 : root.slotSize - root.pillMargin * 2
+    width: root.slotSize - root.pillMargin * 2
+    height: root.slotSize - root.pillMargin * 2
 
     Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
     Behavior on y { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
   }
 
-  // ---- Clickable slots + numbers, on top of the pill layers.
+  // ---- App icons: one per occupied slot, behind the number/click layer so
+  //      a click still lands on the WidgetButton above it.
+  Item {
+    anchors.fill: parent
+    visible: root.showAppIcons
+
+    Repeater {
+      model: root.shown
+
+      IconImage {
+        required property int index
+        readonly property bool hasIcon: root.occupiedStates[index] === true && root.iconSources[index] !== ""
+
+        x: root.vertical ? (root.slotSize - implicitSize) / 2 : index * root.slotSize + (root.slotSize - implicitSize) / 2
+        y: root.vertical ? index * root.slotSize + (root.slotSize - implicitSize) / 2 : (root.slotSize - implicitSize) / 2
+        implicitSize: root.iconSize
+        source: hasIcon ? root.iconSources[index] : ""
+        opacity: hasIcon ? (root.focusedId === index + 1 ? 0 : 0.55) : 0
+
+        Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+      }
+    }
+  }
+
+  // ---- Clickable slots + numbers, on top of the pill and icon layers.
   GridLayout {
     anchors.fill: parent
     columns: root.vertical ? 1 : root.shown
@@ -133,13 +206,18 @@ BarWidget {
         readonly property bool isOccupied: root.occupiedStates[index] === true
 
         bar: root.bar
+        // The number recedes once an icon takes over an occupied, unfocused
+        // slot -- focused always shows the number so the pill stays legible.
         text: workspaceId === 10 ? "0" : String(workspaceId)
+        opacity: (root.showAppIcons && isOccupied && !isFocused) ? 0 : 1
         useActiveColor: false
         foreground: isFocused ? (root.bar ? root.bar.background : Color.background)
           : (isOccupied ? (root.bar ? root.bar.barForeground : Color.foreground) : Color.muted)
         fixedWidth: root.slotSize
         fixedHeight: root.slotSize
         onPressed: function() { root.focusWorkspace(workspaceId) }
+
+        Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
       }
     }
   }
