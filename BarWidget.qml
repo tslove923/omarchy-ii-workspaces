@@ -56,12 +56,37 @@ BarWidget {
     return bestClass
   }
 
+  // Chromium webapp windows (omarchy-launch-webapp) get a class chromium
+  // derives from the app URL itself (e.g.
+  // "chrome-lidarr.int.4loves.us__-Default"), not the app's real
+  // desktop-entry id ("Lidarr") -- so byId()/heuristicLookup() never match
+  // them (confirmed: heuristicLookup("chrome-lidarr.int.4loves.us__-Default")
+  // returns null). Recover the app by finding the omarchy-launch-webapp
+  // desktop entry whose URL host appears in the class string.
+  function webappEntryForClass(klass) {
+    if (klass.indexOf("chrome-") !== 0) return null
+    var lower = klass.toLowerCase()
+    var apps = DesktopEntries.applications ? DesktopEntries.applications.values : []
+    for (var i = 0; i < apps.length; i++) {
+      var exec = apps[i].execString || ""
+      var match = exec.match(/omarchy-launch-webapp\s+"?([^"\s]+)"?/)
+      if (!match) continue
+      var host = match[1].replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//, "").split(/[\/:?#]/)[0].toLowerCase()
+      if (host && lower.indexOf(host) !== -1) return apps[i]
+    }
+    return null
+  }
+
   // Best-effort desktop-entry / themed-icon lookup for a window class, the
   // same fallback chain AppLibrary.iconSource follows for the rest of the
-  // bar (desktop entry -> themed icon name -> generic executable icon).
+  // bar (desktop entry -> themed icon name -> generic executable icon),
+  // plus the webapp and heuristic fallbacks above for windows byId() alone
+  // can't match.
   function iconSourceForClass(klass) {
     if (!klass) return ""
     var entry = DesktopEntries.byId ? DesktopEntries.byId(klass) : null
+    if (!entry) entry = webappEntryForClass(klass)
+    if (!entry && DesktopEntries.heuristicLookup) entry = DesktopEntries.heuristicLookup(klass)
     if (entry && entry.icon) return Quickshell.iconPath(entry.icon, true)
     var themed = Quickshell.iconPath(klass, true)
     if (themed.length > 0) return themed

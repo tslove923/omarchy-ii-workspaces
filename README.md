@@ -24,3 +24,21 @@ omarchy bar move trevor.ii-workspaces --section left
 |----------------|---------|----------------------------------------------|
 | `shown`        | 10      | number of fixed workspace slots               |
 | `showAppIcons` | true    | overlay the biggest window's app icon on occupied, unfocused slots |
+
+## What it does
+
+Pure display: reads Hyprland's live workspace/window state (via Quickshell's
+`Hyprland` singleton) and the desktop-entry database (via `DesktopEntries`,
+for app icons) to draw the bar widget, and issues `hyprctl dispatch
+hl.dsp.focus(...)` when a slot is clicked. It makes no network requests,
+writes no files, and stores no state or credentials anywhere -- everything
+it shows is recomputed live from Hyprland on every workspace/focus change.
+
+## Removing
+
+```sh
+omarchy plugin remove trevor.ii-workspaces
+```
+
+Nothing else to clean up: this plugin has no state, cache, credential,
+systemd unit, or config-file footprint outside its own plugin directory.
