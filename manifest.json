@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "trevor.ii-native-workspaces",
-  "name": "ii Native Workspaces",
+  "id": "omarchical-impulse.workspaces",
+  "name": "Omarchical Impulse — Workspaces",
   "version": "1.0.0",
   "author": "tslove923",
   "license": "GPL-3.0-only",
@@ -13,7 +13,7 @@
     "barWidget": "ui/Bar.qml"
   },
   "barWidget": {
-    "displayName": "ii Native Workspaces",
+    "displayName": "Omarchical Impulse Workspaces",
     "category": "Compositor",
     "allowMultiple": false,
     "defaultSection": "center",

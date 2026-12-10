@@ -9,7 +9,7 @@ import qs.Commons as Commons
 // running in the independent ii namespace. It receives pointer input itself.
 BarWidget {
     id: root
-    moduleName: "trevor.ii-native-workspaces"
+    moduleName: "omarchical-impulse.workspaces"
     property real nativeWidth: 126
     // Reserve the original fixed-size workspace slots in the host layout.
     implicitWidth: root.nativeWidth
