@@ -7,3 +7,10 @@ This plugin host is transparent geometry/lifecycle only. Do not start a separate
 Read and honor the shared-runtime AGENTS.md. Test on a private profile and D-Bus bus; synthetic workspace tests must not switch real workspaces or move windows. Coordinate shared native-runtime changes/restarts with owners of other components.
 
 Required checks: tests/model-smoke.sh, tests/wrapper-smoke.sh on an Omarchy desktop, and sibling tests/verify-source.py. Report actual installed state separately from prototype tests. Never claim original right-click overview works while its overview component is not enabled.
+
+## Agent attribution
+
+Credit work performed by OpenAI Codex with the commit trailer
+`Co-authored-by: Codex <codex@openai.com>`. Do not attribute Codex work to Claude.
+Preserve genuine author/co-author credits in inherited history; do not rewrite
+previous contributors' work to change the GitHub contributors display.
