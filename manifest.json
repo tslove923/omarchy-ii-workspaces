@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "trevor.ii-native-workspaces",
+  "name": "ii Native Workspaces",
+  "version": "1.0.0",
+  "author": "tslove923",
+  "license": "GPL-3.0-only",
+  "description": "Original Illogical Impulse Workspaces.qml with Omarchy monitor/workspace compatibility adapter.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "ui/Bar.qml"
+  },
+  "barWidget": {
+    "displayName": "ii Native Workspaces",
+    "category": "Compositor",
+    "allowMultiple": false,
+    "defaultSection": "center",
+    "defaults": {
+      "shown": 7,
+      "showAppIcons": true
+    }
+  }
+}
