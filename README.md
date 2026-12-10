@@ -21,7 +21,7 @@ presentation uses 18 px workspace slots.
 
 Omarchy reserves the widget's bar space and reports its output, position, and
 settings to the shared
-[Control Center runtime](https://github.com/tslove923/omarchy-ii-control-center).
+[Omarchical Impulse Runtime](https://github.com/tslove923/omarchical-impulse-runtime).
 The original Illogical Impulse `Workspaces.qml` draws the widget in a small native
 surface. A narrow adapter supplies Hyprland workspace state and dispatches
 workspace actions using Omarchy's monitor conventions.
@@ -31,30 +31,35 @@ changed. The runtime's source patches and pinned hashes document the integration
 
 ## Install
 
-Install and enable **Omarchical Impulse Control Center** first; it includes the
-workspace bridge. Clone this plugin into its own directory, without overwriting
-an existing checkout:
+Install **Omarchical Impulse Runtime** first; Control Center is not needed. Your
+notification daemon remains unchanged. Clone this plugin into a permanent checkout:
 
 ```sh
-git clone https://github.com/tslove923/omarchy-ii-workspaces.git \
-  ~/.config/omarchy/plugins/omarchical-impulse.workspaces
-omarchy-shell shell rescanPlugins
+git clone https://github.com/tslove923/omarchy-ii-workspaces.git
+cd omarchy-ii-workspaces
+./bin/install
 ```
 
-Add **Omarchical Impulse Workspaces** in Omarchy's bar settings. Remove any other
+The installer enables **Omarchical Impulse Workspaces**. Reposition it in Omarchy's bar settings. Remove any other
 workspace widget from that slot if you do not want two indicators. Inline
 settings `shown` and `showAppIcons` control the visible count and application
 icons. Removing this widget from the bar hides its native surface; the shared
-Control Center runtime can continue serving other components.
+shared runtime can continue serving other components.
+
+Installation preserves an existing widget's section, position, and inline settings,
+or adds a center slot. It restarts Omarchy and verifies a fresh host engine and
+matching runtime build. Run `./bin/install` again after pulling updates; a rescan
+alone can retain stale QML. `./bin/uninstall` removes only this element while
+leaving the runtime and other elements available.
 
 ## Source and development
 
 The original workspace presentation, documented compatibility patch, and source
-provenance live in the Control Center runtime. This repository contains the
+provenance live in the shared runtime. This repository contains the
 Omarchy host adapter and its tests.
 
 ```sh
-bash tests/model-smoke.sh "$PWD" /path/to/omarchy-ii-control-center
+bash tests/model-smoke.sh "$PWD" /path/to/omarchical-impulse-runtime
 bash tests/wrapper-smoke.sh "$PWD"
 ```
 

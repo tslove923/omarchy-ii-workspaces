@@ -2,7 +2,7 @@
 # Private profile/bus; reads Hyprland state but never dispatches or changes it.
 set -euo pipefail
 checkout=$(realpath "${1:-$(dirname "$0")/..}")
-runtime=$(realpath "${2:-$checkout/../omarchy-ii-native-control-center}")
+runtime=$(realpath "${2:-$checkout/../omarchical-impulse-runtime}")
 probe=$(mktemp -d /tmp/ii-workspaces-model.XXXXXXXX)
 export II_NATIVE_HOME="$probe/profile"
 export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}

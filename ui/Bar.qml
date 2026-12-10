@@ -9,6 +9,7 @@ import qs.Commons as Commons
 // running in the independent ii namespace. It receives pointer input itself.
 BarWidget {
     id: root
+    Component.onCompleted: console.info("Omarchical Impulse workspaces adapter runtime-split-v1")
     moduleName: "omarchical-impulse.workspaces"
     property real nativeWidth: 126
     // Reserve the original fixed-size workspace slots in the host layout.
