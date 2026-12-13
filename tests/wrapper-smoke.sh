@@ -55,6 +55,17 @@ ShellRoot {
     }
     Timer { interval: 400; running: true; onTriggered: window.underFullscreen = true }
     Timer { interval: 900; running: true; onTriggered: window.underFullscreen = false }
+    Timer { interval: 1100; running: true; onTriggered: barApi.vertical = true }
+    Timer { interval: 1400; running: true; onTriggered: {
+        if (widget.implicitWidth !== 32 || widget.implicitHeight !== 128) console.error("HOST_FAIL vertical dimensions");
+        barApi.vertical = false;
+    } }
+    Timer { interval: 1600; running: true; onTriggered: barApi.vertical = true }
+    Timer { interval: 1900; running: true; onTriggered: barApi.vertical = false }
+    Timer { interval: 2200; running: true; onTriggered: {
+        if (widget.implicitWidth !== 128 || widget.implicitHeight !== 32) console.error("HOST_FAIL restored dimensions");
+        else console.log("HOST_ORIENTATION_SIZE_PASS");
+    } }
     Component.onCompleted: {
         const component = Qt.createComponent(@@WRAPPER@@);
         if (component.status !== Component.Ready) { console.error("HOST_FAIL",component.errorString());Qt.quit();return; }
@@ -72,6 +83,7 @@ PY
 MPRIS_HOST_PROBE="$probe" PATH="$probe/fake-bin:$PATH" WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-1}" XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}" LANG=C.UTF-8 XDG_CONFIG_HOME="$probe/config" XDG_STATE_HOME="$probe/state" XDG_CACHE_HOME="$probe/cache" timeout 8s dbus-run-session -- quickshell --no-color -p "$probe" > "$probe/host.log" 2>&1 || { cat "$probe/host.log";exit 1; }
 cat "$probe/host.log"
 rg -q 'HOST_NATIVE_WIDTH 128' "$probe/host.log"
+rg -q 'HOST_ORIENTATION_SIZE_PASS' "$probe/host.log"
 rg -q 'HOST_RESERVED_WIDTH 128' "$probe/host.log"
 [[ $(sed -n 2p "$probe/geometry-argv") == geometry ]]
 [[ $(sed -n 4p "$probe/geometry-argv") == 37 ]]

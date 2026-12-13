@@ -13,8 +13,8 @@ BarWidget {
     moduleName: "omarchical-impulse.workspaces"
     property real nativeWidth: 126
     // Reserve the original fixed-size workspace slots in the host layout.
-    implicitWidth: root.nativeWidth
-    implicitHeight: barSize
+    implicitWidth: vertical ? barSize : root.nativeWidth
+    implicitHeight: vertical ? root.nativeWidth : barSize
     clip: true
     property string lastGeometry: ""
     property real lastSent: 0
